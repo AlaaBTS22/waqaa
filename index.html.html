@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وقاء — بروتوتايب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-dark:#101B3A;
+    --navy:#16234A;
+    --navy-2:#1F3269;
+    --orange:#F47C20;
+    --orange-light:#FDEEE4;
+    --bg:#F5F7FB;
+    --card:#FFFFFF;
+    --red:#E4432C;
+    --red-bg:#FCE9E6;
+    --green:#2FA85A;
+    --green-bg:#E7F6ED;
+    --amber:#E8A639;
+    --amber-bg:#FBF1DE;
+    --text:#101B3A;
+    --muted:#8992A6;
+    --border:#EBEDF3;
+    --radius-lg:28px;
+    --radius-md:16px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:linear-gradient(160deg,#EDEFF6,#DDE2EE);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 16px;
+    color:var(--text);
+  }
+  .device{
+    width:390px;
+    height:844px;
+    background:var(--bg);
+    border-radius:52px;
+    box-shadow:0 40px 80px -20px rgba(16,27,58,.45), 0 0 0 10px #0B142E, 0 0 0 12px #24304f;
+    overflow:hidden;
+    position:relative;
+  }
+  .statusbar{
+    height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 26px;
+    font-size:15px;
+    font-weight:700;
+    position:relative;
+    z-index:5;
+  }
+  .statusbar.on-navy{ color:#fff; }
+  .statusbar.on-light{ color:var(--navy); }
+  .notch{
+    position:absolute;
+    top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:28px;
+    background:#0B142E;
+    border-radius:0 0 20px 20px;
+    z-index:20;
+  }
+  .screen{
+    position:absolute; inset:0;
+    display:none;
+    flex-direction:column;
+    opacity:0;
+  }
+  .screen.active{ display:flex; opacity:1; }
+  .scroll{
+    flex:1;
+    overflow-y:auto;
+    -ms-overflow-style:none;
+    scrollbar-width:none;
+  }
+  .scroll::-webkit-scrollbar{ display:none; }
+
+  /* ---------- Buttons / generic ---------- */
+  button{ font-family:inherit; cursor:pointer; border:none; }
+  .btn-primary{
+    background:var(--navy);
+    color:#fff;
+    font-weight:700;
+    font-size:15px;
+    border-radius:16px;
+    padding:16px;
+    width:100%;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn-primary:active{ transform:scale(.97); background:var(--navy-2); }
+  .btn-outline{
+    background:#fff;
+    color:var(--navy);
+    border:1.5px solid var(--border);
+    font-weight:700;
+    font-size:14px;
+    border-radius:16px;
+    padding:14px;
+    width:100%;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-outline:active{ transform:scale(.97); }
+  .btn-orange{
+    background:var(--orange);
+    color:#fff;
+    font-weight:700;
+    font-size:14px;
+    border-radius:16px;
+    padding:14px;
+    width:100%;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .btn-orange:active{ transform:scale(.97); }
+  .icon-btn{
+    width:38px; height:38px;
+    border-radius:12px;
+    background:rgba(255,255,255,.12);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff;
+  }
+  .icon-btn.light{ background:#F0F2F8; color:var(--navy); }
+
+  /* ============ SCREEN 1: Splash ============ */
+  #screen-splash .content{
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:0 32px;
+    text-align:center;
+    position:relative;
+  }
+  .bg-wave{
+    position:absolute; bottom:0; left:0; right:0; height:180px;
+    opacity:.5;
+  }
+  .logo-mark{ width:110px; height:110px; margin-bottom:22px; }
+  .brand-title{
+    font-size:34px; font-weight:900; color:var(--navy);
+    margin-bottom:6px;
+    letter-spacing:.5px;
+  }
+  .brand-sub{
+    font-size:14px; color:var(--muted); font-weight:500;
+    margin-bottom:14px;
+  }
+  .brand-desc{
+    font-size:13px; color:var(--muted); line-height:1.9;
+    max-width:260px;
+  }
+  .dots{ display:flex; gap:6px; margin:28px 0; }
+  .dot{ width:7px; height:7px; border-radius:50%; background:#D6DAE6; }
+  .dot.active{ width:20px; border-radius:4px; background:var(--navy); }
+  .splash-bottom{ padding:0 28px 44px; }
+
+  /* ============ SCREEN 2: Home ============ */
+  .home-header{
+    background:var(--navy);
+    padding:16px 20px 26px;
+    border-radius:0 0 28px 28px;
+  }
+  .home-header-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .brand-row{ display:flex; align-items:center; gap:8px; }
+  .brand-row span{ color:#fff; font-weight:900; font-size:19px; }
+  .greeting{ color:#fff; font-size:20px; font-weight:700; margin-bottom:4px; }
+  .greeting-sub{ color:#C9CFE4; font-size:13px; }
+  .search-box{
+    margin-top:18px;
+    background:#fff;
+    border-radius:16px;
+    display:flex; align-items:center; gap:10px;
+    padding:14px 16px;
+  }
+  .search-box input{
+    border:none; outline:none; flex:1; font-family:inherit;
+    font-size:13.5px; text-align:right; color:var(--text);
+    background:transparent;
+  }
+  .search-box input::placeholder{ color:#AEB4C4; }
+  .home-body{ padding:20px; }
+  .section-label{
+    font-size:14px; font-weight:700; color:var(--navy);
+    margin-bottom:12px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .type-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    margin-bottom:18px;
+  }
+  .type-card{
+    background:#fff; border-radius:18px; padding:16px 14px;
+    border:1px solid var(--border);
+    display:flex; flex-direction:column; align-items:flex-end; gap:10px;
+    text-align:right;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .type-card:active{ transform:scale(.96); }
+  .type-icon{
+    width:38px; height:38px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .type-title{ font-size:13.5px; font-weight:700; color:var(--navy); }
+  .type-desc{ font-size:11px; color:var(--muted); line-height:1.5; }
+  .report-banner{
+    background:var(--orange-light);
+    border-radius:18px;
+    padding:16px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .report-banner .flag-wrap{
+    width:44px; height:44px; border-radius:14px;
+    background:var(--orange);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .report-banner .txt{ flex:1; }
+  .report-banner .txt b{ font-size:13.5px; color:var(--navy); display:block; margin-bottom:2px; }
+  .report-banner .txt span{ font-size:11px; color:var(--muted); line-height:1.5; }
+
+  .bottom-nav{
+    display:flex; align-items:center; justify-content:space-around;
+    padding:12px 10px calc(14px + env(safe-area-inset-bottom));
+    background:#fff;
+    border-top:1px solid var(--border);
+  }
+  .nav-item{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    font-size:10.5px; color:var(--muted); font-weight:600;
+    background:none; padding:4px 14px;
+  }
+  .nav-item.active{ color:var(--navy); }
+  .nav-item svg{ stroke:var(--muted); }
+  .nav-item.active svg{ stroke:var(--navy); }
+
+  /* ============ SCREEN 3: Result ============ */
+  .top-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:6px 18px 18px;
+  }
+  .top-bar .title{ font-size:16px; font-weight:700; color:var(--navy); }
+  .result-body{ padding:6px 22px 24px; text-align:center; }
+  .status-badge{
+    width:70px; height:70px; border-radius:50%;
+    background:var(--red-bg);
+    display:flex; align-items:center; justify-content:center;
+    margin:6px auto 16px;
+  }
+  .checked-link{ font-size:13px; color:var(--muted); margin-bottom:22px; word-break:break-all; }
+  .checked-link b{ display:block; font-size:16px; color:var(--navy); margin-bottom:4px; font-weight:800;}
+  .gauge-wrap{ position:relative; width:180px; height:180px; margin:0 auto 22px; }
+  .gauge-wrap svg{ transform:rotate(-90deg); }
+  .gauge-center{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .gauge-center .pct{ font-size:34px; font-weight:900; color:var(--red); }
+  .gauge-center .lbl{ font-size:12px; color:var(--muted); font-weight:600; margin-top:2px; }
+  .gauge-center .lvl{ font-size:12px; color:var(--red); font-weight:700; }
+  .reasons-card{
+    background:#fff; border-radius:20px; padding:16px; text-align:right;
+    border:1px solid var(--border);
+    margin-bottom:16px;
+  }
+  .reasons-title{ font-size:13.5px; font-weight:700; color:var(--navy); margin-bottom:12px; }
+  .reason-row{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 0;
+    border-top:1px solid var(--border);
+  }
+  .reason-row:first-of-type{ border-top:none; }
+  .reason-dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .reason-icon{
+    width:32px; height:32px; border-radius:10px;
+    background:#F0F2F8; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .reason-text{ font-size:12.5px; color:var(--text); flex:1; line-height:1.5; }
+  .result-actions{ display:flex; flex-direction:column; gap:10px; }
+
+  /* ============ SCREEN 4: Report ============ */
+  .report-hero{
+    margin:14px 20px 20px;
+    background:var(--orange-light);
+    border-radius:20px;
+    padding:20px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .report-hero .flag-wrap{
+    width:50px; height:50px; border-radius:16px;
+    background:var(--orange);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .report-hero b{ font-size:14px; color:var(--navy); display:block; margin-bottom:3px; }
+  .report-hero span{ font-size:11.5px; color:var(--muted); line-height:1.6; }
+  .form-section{ padding:0 20px; }
+  .form-label{ font-size:13px; font-weight:700; color:var(--navy); margin:16px 0 10px; }
+  .type-select-row{ display:flex; gap:10px; }
+  .type-pill{
+    flex:1;
+    background:#fff; border:1.5px solid var(--border); border-radius:16px;
+    padding:14px 6px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-size:11px; font-weight:600; color:var(--muted);
+  }
+  .type-pill.selected{ border-color:var(--navy); background:#F0F2F8; color:var(--navy); }
+  textarea{
+    width:100%;
+    font-family:inherit; font-size:13px; text-align:right; color:var(--text);
+    background:#fff; border:1.5px solid var(--border); border-radius:16px;
+    padding:14px; resize:none; outline:none;
+  }
+  textarea::placeholder{ color:#AEB4C4; }
+  .report-footer{ padding:20px; margin-top:auto; }
+
+  /* ============ SCREEN 5: History ============ */
+  .history-header{ padding:16px 20px 4px; }
+  .history-header .title{ font-size:19px; font-weight:800; color:var(--navy); }
+  .tabs-row{
+    display:flex; gap:8px; padding:16px 20px 12px;
+    overflow-x:auto;
+  }
+  .tab-chip{
+    padding:9px 18px; border-radius:20px; font-size:12.5px; font-weight:700;
+    background:#F0F2F8; color:var(--muted); white-space:nowrap; flex-shrink:0;
+  }
+  .tab-chip.active{ background:var(--navy); color:#fff; }
+  .day-label{ font-size:12px; color:var(--muted); font-weight:700; padding:8px 20px; }
+  .history-list{ padding:0 20px; display:flex; flex-direction:column; gap:10px; }
+  .history-item{
+    background:#fff; border:1px solid var(--border); border-radius:16px;
+    padding:13px 14px; display:flex; align-items:center; gap:12px;
+  }
+  .history-item .time{ font-size:10.5px; color:var(--muted); font-weight:600; width:52px; flex-shrink:0; }
+  .history-item .mid{ flex:1; text-align:right; }
+  .history-item .mid b{ font-size:13px; color:var(--navy); display:block; margin-bottom:3px; }
+  .history-item .mid span{ font-size:10.5px; color:var(--muted); }
+  .status-pill{
+    font-size:10.5px; font-weight:700; padding:5px 10px; border-radius:10px;
+    display:flex; align-items:center; gap:4px;
+  }
+  .status-pill.safe{ background:var(--green-bg); color:var(--green); }
+  .status-pill.danger{ background:var(--red-bg); color:var(--red); }
+  .status-pill.pending{ background:var(--amber-bg); color:var(--amber); }
+
+  /* Toast */
+  .toast{
+    position:absolute; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--navy); color:#fff; font-size:12.5px; font-weight:600;
+    padding:12px 20px; border-radius:14px;
+    opacity:0; pointer-events:none; transition:all .3s ease;
+    white-space:nowrap; z-index:50;
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .caption{
+    text-align:center; margin-top:18px; color:var(--navy); font-weight:700; font-size:13px;
+  }
+  .hint{
+    text-align:center; margin-top:8px; color:var(--muted); font-size:11.5px;
+  }
+</style>
+</head>
+<body>
+
+<div>
+  <div class="device" id="device">
+    <div class="notch"></div>
+
+    <!-- ================= SCREEN 1: SPLASH ================= -->
+    <section class="screen active" id="screen-splash">
+      <div class="statusbar on-light"><span>9:41</span><span>••• 📶 🔋</span></div>
+      <div class="content">
+        <svg class="logo-mark" viewBox="0 0 120 120">
+          <path d="M60 8 L104 24 V56 C104 84 86 104 60 112 C34 104 16 84 16 56 V24 Z" fill="#16234A"/>
+          <path d="M60 18 L94 30 V56 C94 78 80 94 60 101 C40 94 26 78 26 56 V30 Z" fill="#1F3269"/>
+          <circle cx="60" cy="58" r="22" fill="#F47C20"/>
+          <path d="M49 58 L57 66 L73 48" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div class="brand-title">وقاء</div>
+        <div class="brand-sub">تحقق بثقة</div>
+        <div class="brand-desc">منصة ذكية لحماية المستخدم من الاحتيال المالي والهندسة الاجتماعية</div>
+        <div class="dots">
+          <div class="dot active"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+      <div class="splash-bottom">
+        <button class="btn-primary" onclick="go('screen-home')">ابدأ الآن</button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: HOME ================= -->
+    <section class="screen" id="screen-home">
+      <div class="statusbar on-navy" style="position:absolute; top:0; left:0; right:0; z-index:3;"><span>9:41</span><span>••• 📶 🔋</span></div>
+      <div class="scroll">
+        <div class="home-header">
+          <div style="height:44px;"></div>
+          <div class="home-header-top">
+            <button class="icon-btn" onclick="toast('لا توجد إشعارات جديدة')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+            </button>
+            <div class="brand-row">
+              <span>وقاء</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#F47C20"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg>
+            </div>
+          </div>
+          <div class="greeting">👋 أهلاً بك</div>
+          <div class="greeting-sub">كيف يمكننا مساعدتك اليوم؟</div>
+        </div>
+
+        <div class="home-body">
+          <div class="section-label">اختر نوع الفحص</div>
+          <div class="type-grid">
+            <button class="type-card" onclick="openInput('link')">
+              <div class="type-icon" style="background:#EAF0FB;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.5-1.5"/></svg>
+              </div>
+              <div class="type-title">رابط</div>
+              <div class="type-desc">فحص الروابط المشبوهة</div>
+            </button>
+            <button class="type-card" onclick="openInput('message')">
+              <div class="type-icon" style="background:#EAF0FB;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M4 4h16v13H7l-3 3z"/></svg>
+              </div>
+              <div class="type-title">رسالة</div>
+              <div class="type-desc">فحص الرسائل النصية والروابط داخلها</div>
+            </button>
+            <button class="type-card" onclick="openInput('email')">
+              <div class="type-icon" style="background:#EAF0FB;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
+              </div>
+              <div class="type-title">بريد إلكتروني</div>
+              <div class="type-desc">فحص رسائل البريد الاحتيالية</div>
+            </button>
+            <button class="type-card" onclick="openInput('phone')">
+              <div class="type-icon" style="background:#EAF0FB;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.4 2.1L8 9.9a16 16 0 006 6l1.4-1.3a2 2 0 012.1-.4c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.1z"/></svg>
+              </div>
+              <div class="type-title">رقم هاتف</div>
+              <div class="type-desc">فحص الأرقام المشبوهة</div>
+            </button>
+          </div>
+
+          <button class="report-banner" style="width:100%; text-align:right;" onclick="go('screen-report')">
+            <div class="flag-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M5 3v18M5 4l14 3-14 4z"/></svg>
+            </div>
+            <div class="txt">
+              <b>الإبلاغ عن عملية احتيال</b>
+              <span>ساعدنا في حماية الآخرين لدعم الوعي المجتمعي</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('screen-history')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          السجل
+        </button>
+        <button class="nav-item active" onclick="go('screen-home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+          الرئيسية
+        </button>
+        <button class="nav-item" onclick="toast('الإعدادات قيد التطوير')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.6V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.6 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.6 1z"/></svg>
+          الإعدادات
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2.5: TYPE INPUT ================= -->
+    <section class="screen" id="screen-input">
+      <div class="statusbar on-light"><span>9:41</span><span>••• 📶 🔋</span></div>
+      <div class="top-bar">
+        <button class="icon-btn light" onclick="go('screen-home')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="title" id="inputTitle">فحص رابط</div>
+        <div style="width:38px;"></div>
+      </div>
+      <div class="scroll">
+        <div class="form-section" style="padding-top:8px;">
+          <div style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:18px 10px 26px;">
+            <div id="inputIconWrap" style="width:64px; height:64px; border-radius:20px; background:#EAF0FB; display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.5-1.5"/></svg>
+            </div>
+            <div id="inputSubtitle" style="font-size:12.5px; color:var(--muted); max-width:260px; line-height:1.7;">ألصقي الرابط المشبوه وسنتحقق من مصدره وسلامته خلال ثوانٍ</div>
+          </div>
+
+          <div class="form-label" id="inputLabel" style="margin-top:0;">الصق الرابط هنا</div>
+          <textarea id="checkInputField" rows="4" placeholder="https://example.com"></textarea>
+        </div>
+      </div>
+      <div class="report-footer">
+        <button class="btn-primary" onclick="checkFromInput()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M13 5a5 5 0 015 5m3 0a8 8 0 11-16 0 8 8 0 0116 0z"/><path d="M21 21l-3.5-3.5"/></svg>
+          تحقّق الآن
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 3: RESULT ================= -->
+    <section class="screen" id="screen-result">
+      <div class="statusbar on-light"><span>9:41</span><span>••• 📶 🔋</span></div>
+      <div class="top-bar">
+        <button class="icon-btn light" onclick="go('screen-home')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="title">نتيجة الفحص</div>
+        <div class="icon-btn light">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/></svg>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="result-body">
+          <div class="status-badge">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#E4432C" stroke-width="2.2"><path d="M12 9v4"/><circle cx="12" cy="16.3" r=".4" fill="#E4432C"/><path d="M10.3 3.9L2.6 17a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+          </div>
+          <div class="checked-link"><b>الرابط مشبوه</b> <span id="checkedUrlText">bit.ly/abc123</span></div>
+
+          <div class="gauge-wrap">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="78" fill="none" stroke="#F1F2F7" stroke-width="14"/>
+              <circle cx="90" cy="90" r="78" fill="none" stroke="#E4432C" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="490" stroke-dashoffset="45"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="pct">92%</div>
+              <div class="lbl">درجة الخطورة</div>
+              <div class="lvl">عالية جدًا</div>
+            </div>
+          </div>
+
+          <div class="reasons-card">
+            <div class="reasons-title">سبب التصنيف</div>
+            <div class="reason-row">
+              <div class="reason-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></div>
+              <div class="reason-text">النطاق جديد تم إنشاؤه منذ 7 أيام فقط</div>
+              <div class="reason-dot" style="background:#E4432C;"></div>
+            </div>
+            <div class="reason-row">
+              <div class="reason-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></div>
+              <div class="reason-text">تم الإبلاغ عنه من قبل عدة مستخدمين</div>
+              <div class="reason-dot" style="background:#E4432C;"></div>
+            </div>
+            <div class="reason-row">
+              <div class="reason-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M4 12h16M4 6h16M4 18h10"/></svg></div>
+              <div class="reason-text">يحتوي على كلمات احتيالية معروفة</div>
+              <div class="reason-dot" style="background:#E8A639;"></div>
+            </div>
+            <div class="reason-row">
+              <div class="reason-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.5-1.5"/></svg></div>
+              <div class="reason-text">يوجّه إلى موقع مشبوه</div>
+              <div class="reason-dot" style="background:#E8A639;"></div>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button class="btn-orange" onclick="go('screen-report')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M5 3v18M5 4l14 3-14 4z"/></svg>
+              الإبلاغ عن الرابط
+            </button>
+            <button class="btn-outline" onclick="toast('تم نسخ الرابط')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+              نسخ الرابط
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 4: REPORT ================= -->
+    <section class="screen" id="screen-report">
+      <div class="statusbar on-light"><span>9:41</span><span>••• 📶 🔋</span></div>
+      <div class="top-bar">
+        <button class="icon-btn light" onclick="go('screen-home')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="title">الإبلاغ عن عملية احتيال</div>
+        <div style="width:38px;"></div>
+      </div>
+      <div class="scroll">
+        <div class="report-hero">
+          <div class="flag-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M5 3v18M5 4l14 3-14 4z"/></svg>
+          </div>
+          <div>
+            <b>ساعدنا في حماية المجتمع</b>
+            <span>كل بلاغ يساعدنا في اكتشاف التهديدات وحماية المزيد من المستخدمين</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">نوع البلاغ</div>
+          <div class="type-select-row" id="typeSelectRow">
+            <button class="type-pill selected" data-pill onclick="selectPill(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.5-1.5"/></svg>
+              رابط
+            </button>
+            <button class="type-pill" data-pill onclick="selectPill(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v13H7l-3 3z"/></svg>
+              رسالة
+            </button>
+            <button class="type-pill" data-pill onclick="selectPill(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
+              بريد
+            </button>
+            <button class="type-pill" data-pill onclick="selectPill(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7z"/></svg>
+              رقم
+            </button>
+          </div>
+
+          <div class="form-label">الصق الرابط أو المحتوى</div>
+          <textarea rows="3" placeholder="ألصق الرابط أو الرقم هنا..."></textarea>
+
+          <div class="form-label">تفاصيل إضافية (اختياري)</div>
+          <textarea rows="3" placeholder="أضف أي تفاصيل تساعدنا في فهم البلاغ..."></textarea>
+        </div>
+      </div>
+      <div class="report-footer">
+        <button class="btn-primary" onclick="submitReport()">
+          إرسال البلاغ
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 5: HISTORY ================= -->
+    <section class="screen" id="screen-history">
+      <div class="statusbar on-light"><span>9:41</span><span>••• 📶 🔋</span></div>
+      <div class="history-header">
+        <div class="title">سجل الفحوصات</div>
+      </div>
+      <div class="scroll">
+        <div class="tabs-row">
+          <div class="tab-chip active">الكل</div>
+          <div class="tab-chip">روابط</div>
+          <div class="tab-chip">رسائل</div>
+          <div class="tab-chip">أرقام</div>
+          <div class="tab-chip">بريد</div>
+        </div>
+        <div class="day-label">اليوم</div>
+        <div class="history-list">
+          <div class="history-item">
+            <span class="status-pill safe">آمن ✓</span>
+            <div class="mid"><b>amazon.sa</b><span>رابط</span></div>
+            <span class="time">10:30 ص</span>
+          </div>
+          <div class="history-item" style="cursor:pointer;" onclick="go('screen-result')">
+            <span class="status-pill danger">مشبوه ⚠</span>
+            <div class="mid"><b>bit.ly/abc123</b><span>رابط</span></div>
+            <span class="time">09:15 ص</span>
+          </div>
+          <div class="history-item">
+            <span class="status-pill pending">قيد المراجعة</span>
+            <div class="mid"><b>رسالة نصية</b><span>رسالة</span></div>
+            <span class="time">11:45 م</span>
+          </div>
+          <div class="history-item">
+            <span class="status-pill safe">آمن ✓</span>
+            <div class="mid"><b>example@info.com</b><span>بريد إلكتروني</span></div>
+            <span class="time">08:20 ص</span>
+          </div>
+          <div class="history-item">
+            <span class="status-pill danger">مشبوه ⚠</span>
+            <div class="mid"><b>+966 50 123 4567</b><span>رقم هاتف</span></div>
+            <span class="time">1 يونيو</span>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('screen-history')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          السجل
+        </button>
+        <button class="nav-item" onclick="go('screen-home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+          الرئيسية
+        </button>
+        <button class="nav-item" onclick="toast('الإعدادات قيد التطوير')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9"/></svg>
+          الإعدادات
+        </button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="caption" id="screenCaption">1 / 5 — شاشة البداية</div>
+  <div class="hint">اضغطي على الأزرار داخل الجهاز للتنقل بين الشاشات</div>
+</div>
+
+<script>
+  const order = {
+    'screen-splash':'شاشة البداية',
+    'screen-home':'الصفحة الرئيسية',
+    'screen-input':'إدخال البيانات',
+    'screen-result':'نتيجة الفحص',
+    'screen-report':'الإبلاغ عن عملية احتيال',
+    'screen-history':'سجل الفحوصات'
+  };
+
+  const typeConfig = {
+    link: {
+      title:'فحص رابط',
+      subtitle:'ألصقي الرابط المشبوه وسنتحقق من مصدره وسلامته خلال ثوانٍ',
+      label:'الصق الرابط هنا',
+      placeholder:'https://example.com',
+      icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.5-1.5"/></svg>'
+    },
+    message: {
+      title:'فحص رسالة',
+      subtitle:'الصقي نص الرسالة كاملاً وسنكشف أي روابط أو عبارات احتيالية بداخلها',
+      label:'الصق نص الرسالة هنا',
+      placeholder:'اكتب أو الصق نص الرسالة هنا...',
+      icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M4 4h16v13H7l-3 3z"/></svg>'
+    },
+    email: {
+      title:'فحص بريد إلكتروني',
+      subtitle:'أدخلي عنوان البريد الإلكتروني أو الصقي محتوى الرسالة للتحقق منها',
+      label:'أدخل البريد الإلكتروني',
+      placeholder:'example@email.com',
+      icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>'
+    },
+    phone: {
+      title:'فحص رقم هاتف',
+      subtitle:'أدخلي رقم الهاتف وسنتحقق مما إذا كان مرتبطًا ببلاغات احتيال سابقة',
+      label:'أدخل رقم الهاتف',
+      placeholder:'05xxxxxxxx',
+      icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16234A" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.4 2.1L8 9.9a16 16 0 006 6l1.4-1.3a2 2 0 012.1-.4c.9.3 1.8.5 2.7.6a2 2 0 011.8 2.1z"/></svg>'
+    }
+  };
+  let currentCheckType = 'link';
+
+  function openInput(type){
+    const cfg = typeConfig[type];
+    currentCheckType = type;
+    document.getElementById('inputTitle').textContent = cfg.title;
+    document.getElementById('inputSubtitle').textContent = cfg.subtitle;
+    document.getElementById('inputLabel').textContent = cfg.label;
+    document.getElementById('inputIconWrap').innerHTML = cfg.icon;
+    const field = document.getElementById('checkInputField');
+    field.placeholder = cfg.placeholder;
+    field.value = '';
+    go('screen-input');
+    setTimeout(()=>field.focus(), 350);
+  }
+
+  function checkFromInput(){
+    const field = document.getElementById('checkInputField');
+    const val = field.value.trim();
+    if(!val){
+      toast('أدخلي قيمة قبل التحقق');
+      field.focus();
+      return;
+    }
+    document.getElementById('checkedUrlText').textContent = val;
+    go('screen-result');
+  }
+  const keys = Object.keys(order);
+
+  function go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById(id).querySelector('.scroll') && (document.getElementById(id).querySelector('.scroll').scrollTop = 0);
+    const idx = keys.indexOf(id)+1;
+    document.getElementById('screenCaption').textContent = idx+' / '+keys.length+' — '+order[id];
+  }
+
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+
+  function selectPill(el){
+    document.querySelectorAll('[data-pill]').forEach(p=>p.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function submitReport(){
+    toast('تم إرسال بلاغك بنجاح، شكرًا لك 🙏');
+    setTimeout(()=>go('screen-home'), 1400);
+  }
+</script>
+
+</body>
+</html>
